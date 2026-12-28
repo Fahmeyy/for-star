@@ -3144,19 +3144,35 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
      hours 1 -> ساعة, 2 -> ساعتين, 3-10 -> N ساعات, 11+ -> N ساعة */
   function nyLineFor(left){
     var tail, n;
-    if(left<86400000){
-      tail=".. مستنيكي آخر السنة متتأخريش";
+    /* a day or more: whole days */
+    if(left>=86400000){
+      tail=".. مستنيكي أول السنة متتأخريش";
+      n=Math.floor(left/86400000);
+      if(n===1) return "فاضل يوم"+tail;
+      if(n===2) return "فاضل يومين"+tail;
+      return "فاضل "+n+" "+(n<=10?"أيام":"يوم")+tail;
+    }
+    tail=".. مستنيكي آخر السنة متتأخريش";
+    /* less than a day: whole hours */
+    if(left>=3600000){
       n=Math.floor(left/3600000);
-      if(n<1) return "فاضل أقل من ساعة"+tail;
       if(n===1) return "فاضل ساعة"+tail;
       if(n===2) return "فاضل ساعتين"+tail;
       return "فاضل "+n+" "+(n<=10?"ساعات":"ساعة")+tail;
     }
-    tail=".. مستنيكي أول السنة متتأخريش";
-    n=Math.floor(left/86400000);
-    if(n===1) return "فاضل يوم"+tail;
-    if(n===2) return "فاضل يومين"+tail;
-    return "فاضل "+n+" "+(n<=10?"أيام":"يوم")+tail;
+    /* less than an hour: whole minutes */
+    if(left>=60000){
+      n=Math.floor(left/60000);
+      if(n===1) return "فاضل دقيقة"+tail;
+      if(n===2) return "فاضل دقيقتين"+tail;
+      return "فاضل "+n+" "+(n<=10?"دقايق":"دقيقة")+tail;
+    }
+    /* less than a minute: whole seconds */
+    n=Math.floor(left/1000);
+    if(n<1) return "فاضل أقل من ثانية"+tail;
+    if(n===1) return "فاضل ثانية"+tail;
+    if(n===2) return "فاضل ثانيتين"+tail;
+    return "فاضل "+n+" "+(n<=10?"ثواني":"ثانية")+tail;
   }
 
   function nyTick(){
