@@ -1643,9 +1643,10 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
    the page underneath is not painted until the gate hands over. */
 (function(){try{
   var q=new URLSearchParams(location.search).get("demo");
-  /* the link opens on the envelope: only the countdown entry (?demo=count)
-     and the moment entry (?demo=zero) lock the page until the gate hands over */
-  if(q!=="count"&&q!=="zero") return;
+  /* the link opens on the countdown gate, so the page underneath is locked
+     from the very first paint until the gate hands over. The question and
+     finale entries skip the gate, so they are not locked. */
+  if(q==="question"||q==="finale") return;
   document.documentElement.classList.add("ny-lock");
   setTimeout(function(){
     var g=document.getElementById("nyGate");
@@ -3358,17 +3359,8 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
       try{ document.getElementById("finale").scrollIntoView({behavior:"auto"}); }catch(err){}
       startNotes(); return;
     }
-    /* the countdown page is off the site: the link opens on the envelope.
-       The counter itself is still reachable at ?demo=count, and the
-       new-year moment at ?demo=zero. */
-    if(nyFlag!=="count"&&nyFlag!=="zero"){
-      nyGateFlow=true;
-      nyGate.classList.add("gone");
-      nyGate.style.display="none";
-      document.documentElement.classList.remove("ny-lock");
-      nyOpen();
-      return;
-    }
+    /* the sent link starts on the countdown gate, as designed. ?demo=count
+       is the same counter, and ?demo=zero jumps to the new-year moment. */
     var left=NY_TARGET-Date.now();
     /* after midnight — or a clock we cannot trust (far behind):
        no counter at all, straight to the new-year moment */
@@ -3438,23 +3430,24 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
       if(songDot) songDot.style.left="0%";
     }
 
-    /* 4. the whole journey, re-armed on the envelope itself (this flow
-       never had the "tap to begin" teaser, and the countdown is off) */
-    nyGateFlow=true;
+    /* 4. the whole journey, re-armed from the teaser */
     returnToTeaser();
 
     /* 5. the very start: the countdown gate on top, over a page that is
        not painted until the gate hands over */
     if(nyGate){
-      /* the countdown page is off: "من الأول" lands straight on the envelope */
-      if(nyTimer){ clearInterval(nyTimer); nyTimer=null; }
+      document.documentElement.classList.add("ny-lock");
+      nyGate.style.display="";
+      nyGate.classList.remove("gone");
+      nyGate.classList.add("in");
+      nyGate.classList.remove("moment");
       nyMomentShown=false;
       if(nyMoment) nyMoment.hidden=true;
       if(nyCount) nyCount.hidden=false;
-      nyGate.classList.remove("in","moment");
-      nyGate.classList.add("gone");
-      nyGate.style.display="none";
-      document.documentElement.classList.remove("ny-lock");
+      if(nyTimer){ clearInterval(nyTimer); nyTimer=null; }
+      var left=NY_TARGET-Date.now();
+      if(left<=0||left>400*86400000){ nyShowMoment(); }
+      else{ nySetStars(true); nyTick(); nyTimer=setInterval(nyTick,250); }
     }
     document.body.classList.add("locked");
     window.scrollTo({top:0,behavior:"instant"});
